@@ -1,0 +1,29 @@
+name: Command parsing and process safety
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4.1.4
+      - uses: dart-lang/setup-dart@v1.6.4
+      - run: dart pub get
+      # HalfPipe consumes stdin; use a controlled, empty pipe. These tests
+      # exercise the parser and a real child process, not external services.
+      - shell: bash
+        run: printf '' | dart test test/src/parse_cli_command_quote_test.dart test/src/transformers/utf8_line_splitter_test.dart
+      - if: runner.os != 'Windows'
+        shell: bash
+        # Run in a fresh test process to avoid sharing stdin between suites.
+        run: printf '' | dart test test/src/pipeline/security_test.dart

@@ -50,8 +50,10 @@ class QArg {
 
   Iterable<String> expandGlob(String? workingDirectory) {
     final expanded = <String>[];
-    if (arg.contains('~')) {
-      arg = arg.replaceAll('~', HOME);
+    if (arg == '~' ||
+        arg.startsWith('~/') ||
+        (Settings().isWindows && arg.startsWith(r'~\'))) {
+      arg = '$HOME${arg.substring(1)}';
     }
     if (needsExpansion) {
       final files = _expandGlob(workingDirectory!);
@@ -97,14 +99,16 @@ class QArg {
   // check if the entity is a hidden file (.xxx) or
   // if lives in a hidden directory.
   bool isHidden(String workingDirectory, FileSystemEntity entity) {
-    final relativePath =
-        truepath(relative(entity.path, from: workingDirectory));
+    // Inspect names relative to the glob root, not the process current
+    // directory (which may itself be hidden). Explicit parent segments
+    // are navigation, not hidden file names.
+    final relativePath = relative(entity.path, from: workingDirectory);
 
     final parts = relativePath.split(separator);
 
     var isHidden = false;
     for (final part in parts) {
-      if (part.startsWith('.')) {
+      if (part.startsWith('.') && part != '.' && part != '..') {
         isHidden = true;
         break;
       }
