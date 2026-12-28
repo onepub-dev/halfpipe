@@ -2,7 +2,7 @@ name: halfpipe
 description: |-
   Create processing pipe lines by combining calls to external command
   line apps and dart code
-version: 2.0.0
+version: 2.0.1
 repository: https://github.com/onepub-dev/halfpipe
 
 environment:

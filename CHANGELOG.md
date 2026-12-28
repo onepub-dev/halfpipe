@@ -1,4 +1,4 @@
-# Unreleased
+# 2.0.1
 
 - Join adjacent quoted and unquoted fragments into one command-line argument,
   and preserve the other quote character literally inside a quoted fragment.
