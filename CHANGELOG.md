@@ -1,3 +1,11 @@
+# Unreleased
+
+- Join adjacent quoted and unquoted fragments into one command-line argument,
+  and preserve the other quote character literally inside a quoted fragment.
+- Parse long arguments using slices instead of repeated string concatenation.
+- Filter hidden glob matches relative to the supplied working directory.
+- Expand only a leading home-directory marker, preserving internal tildes.
+
 # 2.0.0
 - **Breaking:** `commandAndArgs` now passes every argument literally. Use
   `command` for shell-like glob expansion.
